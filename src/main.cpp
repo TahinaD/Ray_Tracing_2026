@@ -66,23 +66,22 @@ int main(int argc, char ** argv)
     g_mainScene.camera().zoom(0.5);
     ObjectInstance sphereInstance(sphereID, ObjectInstance::Sphere);
     ObjectInstance squareInstance(squareID, ObjectInstance::Square);
-    ObjectInstance mirrorInstance(squareID, ObjectInstance::Mesh);
+    ObjectInstance mirrorInstance(squareID, ObjectInstance::Square);
     //ObjectInstance elephantInstance(elephantID, ObjectInstance::Mesh);
 
     squareInstance.setScaling(glm::vec3(5.0f, 5.0f, 1.0f));
-    //squareInstance.setRotation(glm::vec3(-M_PI/2.0f, 0.0f, 0.f));
-    //squareInstance.setTranslation(glm::vec3(0.f, -1.0f, 0.0f));
-    squareInstance.setRotation(glm::vec3(0.0f, M_PI/4.0f, 0.f));
-    squareInstance.setTranslation(glm::vec3(-1.0f, 1.0f, -1.0f));
+    squareInstance.setRotation(glm::vec3(-M_PI/2.0f, 0.0f, 0.f));
+    squareInstance.setTranslation(glm::vec3(0.f, -1.0f, 0.0f));
     mirrorInstance.setScaling(glm::vec3(5.0f, 5.0f, 1.0f));
-    mirrorInstance.setRotation(glm::vec3(0.0f, 0.0f, 0.f));
-    mirrorInstance.setTranslation(glm::vec3(0.f, 0.0f, -1.0f));
+    mirrorInstance.setRotation(glm::vec3(0.0f, M_PI/4.0f, 0.f));
+    mirrorInstance.setTranslation(glm::vec3(-3.0f, 1.0f, -3.0f));
     squareInstance.setPhongMaterial(glm::vec3(1.0f, 0.0f, 1.0f), glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(1.0f, 0.0f, 1.0f), 20.0f);
     sphereInstance.setPhongMaterial(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), 30.0f);
     mirrorInstance.setPhongMaterial(glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 1.0f, 1.0f), 1.0f);
+    mirrorInstance.setReflexionIndex(1.0f);
     Scene::ObjectInstanceID sphereInstanceID = g_mainScene.uploadObjectInstance(sphereInstance);
     Scene::ObjectInstanceID squareInstanceID = g_mainScene.uploadObjectInstance(squareInstance);
-    //Scene::ObjectInstanceID mirrorInstanceID = g_mainScene.uploadObjectInstance(mirrorInstance);
+    Scene::ObjectInstanceID mirrorInstanceID = g_mainScene.uploadObjectInstance(mirrorInstance);
 
     /*elephantInstance.setScaling(glm::vec3(3.0f, 3.0f, 3.0f));
     Scene::ObjectInstanceID elephantInstanceID = g_mainScene.uploadObjectInstance(elephantInstance);*/

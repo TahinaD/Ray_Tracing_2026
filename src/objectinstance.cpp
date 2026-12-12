@@ -7,7 +7,8 @@ ObjectInstance::ObjectInstance(MeshID index, PrimitiveInfo primitiveInfo) :
     m_scaling(1.0f),
     m_translation(0.0f),
     m_rotation(0.0f),
-    m_phongMaterial()
+    m_phongMaterial(),
+    m_reflexionIndex(0.0f)
 {}
 
 ObjectInstance::~ObjectInstance()
@@ -40,6 +41,11 @@ void ObjectInstance::setRotation(const glm::vec3 &rotation)
 void ObjectInstance::setPhongMaterial(const glm::vec3 &KAmb, const glm::vec3 &KDif, const glm::vec3 &KSpec, const float &n)
 {
     m_phongMaterial = PhongMaterial(KAmb, KDif, KSpec, n);
+}
+
+void ObjectInstance::setReflexionIndex(const float &reflection)
+{
+    m_reflexionIndex = reflection;
 }
 
 ObjectInstance::MeshID ObjectInstance::meshID() const
@@ -75,6 +81,11 @@ const glm::vec3 &ObjectInstance::rotation() const
 const PhongMaterial &ObjectInstance::phongMaterial() const
 {
     return m_phongMaterial;
+}
+
+const float &ObjectInstance::reflexionIndex() const
+{
+    return m_reflexionIndex;
 }
 
 void ObjectInstance::updateTransform()

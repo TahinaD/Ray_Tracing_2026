@@ -12,26 +12,45 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
         return glm::vec3(0.0f, 0.0f, 0.0f);
 
     Intersection intersectObj;
-    glm::vec3 color, dirReflect, rayDir = raycam.getDirVector();
+    glm::vec3 dirReflect, rayDir = raycam.getDirVector();
+    //glm::vec3 color;
+    float reflectIndex;
 
     for(unsigned int isp = 0 ; isp < spheres.size(); ++isp) {
         intersectObj = spheres[isp].intersect(raycam);
-        if (intersectObj.intersectionExists()) return glm::vec3(0.0f, 0.0f, (float)(isp+1)/(float)spheres.size());
+        if (intersectObj.intersectionExists()) {
+            reflectIndex = spheres[isp].getOI().reflexionIndex();
+            if (reflectIndex == 0.0f) return glm::vec3(0.0f, 0.0f, (float)(isp+1)/(float)spheres.size());
+            
+            dirReflect = glm::reflect(rayDir, intersectObj.normalIntersect());
+            return renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
+            //std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
+            /*if (color == glm::vec3(0.0f, 0.0f, 0.0f))
+                color = glm::vec3(0.0f, 0.0f, (float)(isp+1)/(float)spheres.size());
+            else
+                color += glm::vec3(0.0f, 0.0f, (float)(isp+1)*reflectIndex/(float)spheres.size());
+            return color;*/
+        }
     }
+    //std::cout << "Pas d'intersection sphere" << std::endl;
 
     for (unsigned int isq = 0 ; isq < squares.size(); ++isq) {
         intersectObj = squares[isq].intersect(raycam);
         if (intersectObj.intersectionExists()) {
+            reflectIndex = squares[isq].getOI().reflexionIndex();
+            if (reflectIndex == 0.0f) return glm::vec3(0.0f, (float)(isq+1)/(float)squares.size(), 0.0f);
+            
             dirReflect = glm::reflect(rayDir, intersectObj.normalIntersect());
-            color = renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
-            std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
-            if (color == glm::vec3(0.0f, 0.0f, 0.0f))
+            return renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
+            //std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
+            /*if (color == glm::vec3(0.0f, 0.0f, 0.0f))
                 color = glm::vec3(0.0f, (float)(isq+1)/(float)squares.size(), 0.0f);
             else
-                color += glm::vec3(0.0f, (float)(isq+1)/(float)(squares.size()*5.0f), 0.0f);
-            return color;
+                color += glm::vec3(0.0f, (float)(isq+1)*reflectIndex/(float)squares.size(), 0.0f);
+            return color;*/
         }
     }
+    //std::cout << "Pas d'intersection square" << std::endl;
 
     /*for(unsigned int im = 0 ; im < meshes.size(); ++im) {
         intersectObj = meshes[im].intersect(raycam);

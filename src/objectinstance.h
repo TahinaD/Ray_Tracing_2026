@@ -28,6 +28,7 @@ public:
     void setTranslation(const glm::vec3 &translation);
     void setRotation(const glm::vec3 &rotation);
     void setPhongMaterial(const glm::vec3 &KAmb, const glm::vec3 &KDif, const glm::vec3 &KSpec, const float &n);
+    void setReflexionIndex(const float &reflection);
 
     MeshID meshID() const;
     PrimitiveInfo primitiveInfo() const;
@@ -37,6 +38,7 @@ public:
     const glm::vec3 &translation() const;
     const glm::vec3 &rotation() const;
     const PhongMaterial &phongMaterial() const;
+    const float &reflexionIndex() const;
 
 private:
 
@@ -49,4 +51,5 @@ private:
     glm::vec3 m_translation;
     glm::vec3 m_rotation;
     PhongMaterial m_phongMaterial;
+    float m_reflexionIndex;
 };
