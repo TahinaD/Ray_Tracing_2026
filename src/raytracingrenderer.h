@@ -13,7 +13,7 @@ class RayTracingRenderer
 public:
     RayTracingRenderer();
     glm::vec3 renderPixel(Ray raycam, int rebondsMax);
-    glm::vec3 renderPixel(Ray raycam, std::vector<DirectionalPhongLight> sceneLights);
+    glm::vec3 renderPixel(Ray raycam, int rebondsMax, std::vector<DirectionalPhongLight> sceneLights);
     ImageRGB renderScene(const Scene scene);
 
 private:

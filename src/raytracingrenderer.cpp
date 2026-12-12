@@ -24,7 +24,6 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
             
             dirReflect = glm::reflect(rayDir, intersectObj.normalIntersect());
             return renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
-            //std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
             /*if (color == glm::vec3(0.0f, 0.0f, 0.0f))
                 color = glm::vec3(0.0f, 0.0f, (float)(isp+1)/(float)spheres.size());
             else
@@ -32,7 +31,6 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
             return color;*/
         }
     }
-    //std::cout << "Pas d'intersection sphere" << std::endl;
 
     for (unsigned int isq = 0 ; isq < squares.size(); ++isq) {
         intersectObj = squares[isq].intersect(raycam);
@@ -50,17 +48,28 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
             return color;*/
         }
     }
-    //std::cout << "Pas d'intersection square" << std::endl;
 
-    /*for(unsigned int im = 0 ; im < meshes.size(); ++im) {
+    for(unsigned int im = 0 ; im < meshes.size(); ++im) {
         intersectObj = meshes[im].intersect(raycam);
-        if (intersectObj.intersectionExists()) return glm::vec3((float)(im+1)/(float)meshes.size(), 0.0f, 0.0f);
-    }*/
+        if (intersectObj.intersectionExists()) {
+            reflectIndex = meshesOBI[im].reflexionIndex();
+            if (reflectIndex == 0.0f) return glm::vec3((float)(im+1)/(float)meshes.size(), 0.0f, 0.0f);
+            
+            dirReflect = glm::reflect(rayDir, intersectObj.normalIntersect());
+            return renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
+            //std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
+            /*if (color == glm::vec3(0.0f, 0.0f, 0.0f))
+                color = glm::vec3(0.0f, (float)(isq+1)/(float)squares.size(), 0.0f);
+            else
+                color += glm::vec3(0.0f, (float)(isq+1)*reflectIndex/(float)squares.size(), 0.0f);
+            return color;*/
+        }
+    }
 
     return glm::vec3(0.0f, 0.0f, 0.0f);
 }
 
-glm::vec3 computePhong(ObjectInstance::PrimitiveInfo info, const ObjectInstance &obj, glm::vec3 N, glm::vec3 V, DirectionalPhongLight sceneLight)
+glm::vec3 computePhong(const ObjectInstance &obj, glm::vec3 N, glm::vec3 V, DirectionalPhongLight sceneLight)
 {
     PhongMaterial material = obj.phongMaterial();
     glm::mat4 matModel = obj.modelMatrix();
@@ -78,14 +87,18 @@ glm::vec3 computePhong(ObjectInstance::PrimitiveInfo info, const ObjectInstance 
     return Ia + Id + Is;
 }
 
-glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, std::vector<DirectionalPhongLight> sceneLights)
+glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax, std::vector<DirectionalPhongLight> sceneLights)
 {
+    if (rebondsMax < 0)
+        return glm::vec3(0.0f, 0.0f, 0.0f);
+    
     Intersection intersectObj;
     float distance = 1000.0f;
     glm::vec3 normal;
     bool hit = false;
+    int iCloseObj;
     ObjectInstance::PrimitiveInfo type = ObjectInstance::Sphere;
-    int iCloseSp = -1, iCloseSq = -1, iCloseM = -1;
+    glm::vec3 dirReflect, rayDir = raycam.getDirVector();
 
     for(unsigned int isp = 0 ; isp < spheres.size(); ++isp) {
         intersectObj = spheres[isp].intersect(raycam);
@@ -93,7 +106,7 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, std::vector<DirectionalPho
             hit = true;
             distance = intersectObj.distanceOriginToIntersection();
             normal = intersectObj.normalIntersect();
-            iCloseSp = isp;
+            iCloseObj = isp;
         }
     }
 
@@ -104,7 +117,7 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, std::vector<DirectionalPho
             distance = intersectObj.distanceOriginToIntersection();
             normal = intersectObj.normalIntersect();
             type = ObjectInstance::Square;
-            iCloseSq = isq;
+            iCloseObj = isq;
         }
     }
 
@@ -115,17 +128,34 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, std::vector<DirectionalPho
             distance = intersectObj.distanceOriginToIntersection();
             normal = intersectObj.normalIntersect();
             type = ObjectInstance::Mesh;
-            iCloseM = im;
+            iCloseObj = im;
         }
     }
 
     if (hit) {
-        if (type == ObjectInstance::Sphere)
-            return computePhong(type, spheres[iCloseSp].getOI(), normal, raycam.getDirVector(), sceneLights[0]);
-        if (type == ObjectInstance::Square)
-            return computePhong(type, squares[iCloseSq].getOI(), normal, raycam.getDirVector(), sceneLights[0]);
-        if (type == ObjectInstance::Mesh)
-            return computePhong(type, meshesOBI[iCloseM], normal, raycam.getDirVector(), sceneLights[0]);
+        float reflectIndex;
+        if (type == ObjectInstance::Sphere) {
+            reflectIndex = spheres[iCloseObj].getOI().reflexionIndex();
+            if (reflectIndex != 0.0f) {
+                dirReflect = glm::reflect(rayDir, normal);
+                return reflectIndex * renderPixel(Ray(raycam.pointOnRay(distance - 0.005f), dirReflect), rebondsMax-1, sceneLights);
+            }
+            return computePhong(spheres[iCloseObj].getOI(), normal, rayDir, sceneLights[0]);
+        } else if (type == ObjectInstance::Square) {
+            reflectIndex = squares[iCloseObj].getOI().reflexionIndex();
+            if (reflectIndex != 0.0f) {
+                dirReflect = glm::reflect(rayDir, normal);
+                return reflectIndex * renderPixel(Ray(raycam.pointOnRay(distance - 0.005f), dirReflect), rebondsMax-1, sceneLights);
+            }
+            return computePhong(squares[iCloseObj].getOI(), normal, rayDir, sceneLights[0]);
+        } else {
+            reflectIndex = meshesOBI[iCloseObj].reflexionIndex();
+            if (reflectIndex != 0.0f) {
+                dirReflect = glm::reflect(rayDir, normal);
+                return reflectIndex * renderPixel(Ray(raycam.pointOnRay(distance - 0.005f), dirReflect), rebondsMax-1, sceneLights);
+            }
+            return computePhong(meshesOBI[iCloseObj], normal, rayDir, sceneLights[0]);
+        }
     }
     return glm::vec3(0.0f, 0.0f, 0.0f);
 }
@@ -168,7 +198,7 @@ ImageRGB RayTracingRenderer::renderScene(const Scene scene)
             pixelcam = glm::vec3(glm::inverse(matView) * glm::vec4(cam.cameraPlanPoint((float)x/(float)width, (float)y/(float)height), 1.0f));
             Ray raycam(camOrigin, glm::normalize(pixelcam - camOrigin));
             //std::cout << "Pixel " << x << "," << y << std::endl;
-            renderedscene.pixel(x, y) = renderPixel(raycam, 2/*, scene.lights()*/);
+            renderedscene.pixel(x, y) = renderPixel(raycam, 2, scene.lights());
             //std::cout << renderedscene.pixel(x, y)[0] << "," << renderedscene.pixel(x, y)[1] << "," << renderedscene.pixel(x, y)[2] << " ";
             if (y%100 == 0 && x%100 == 0)
                 std::cout << "#";
