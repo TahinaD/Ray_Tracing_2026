@@ -1,0 +1,23 @@
+#pragma once
+
+#include "imagergb.h"
+#include "scene.h"
+#include "objectinstance.h"
+#include "sphere.h"
+#include "square.h"
+#include <algorithm>
+#include <glm/gtx/string_cast.hpp>
+
+class RayTracingRenderer
+{
+public:
+    RayTracingRenderer();
+    glm::vec3 renderPixel(Ray raycam, std::vector<DirectionalPhongLight> sceneLights);
+    ImageRGB renderScene(const Scene scene);
+
+private:
+    std::vector<Sphere> spheres;
+    std::vector<Square> squares;
+    std::vector<Mesh> meshes;
+    std::vector<ObjectInstance> meshesOBI;
+};
