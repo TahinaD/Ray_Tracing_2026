@@ -8,15 +8,7 @@ Square::Square()
     vnormal = glm::cross(vheight, vwidth);
 }
 
-Square::Square(const ObjectInstance *obj) : Primitive(obj)
-{
-    centre = glm::vec3(0.0f, 0.0f, 0.0f);
-    vheight = glm::vec3(0.0f, 1.0f, 0.0f);
-    vwidth = glm::vec3(1.0f, 0.0f, 0.0f);
-    vnormal = glm::cross(vheight, vwidth);
-}
-
-Square::Square(const Square& square, const ObjectInstance *obj) : Primitive(obj)
+Square::Square(const Square& square)
 {
     centre = square.centre;
     vheight = square.vheight;
@@ -24,7 +16,7 @@ Square::Square(const Square& square, const ObjectInstance *obj) : Primitive(obj)
     vnormal = square.vnormal;
 }
 
-Square::Square(glm::vec3 squareCentre, const ObjectInstance *obj) : Primitive(obj)
+Square::Square(glm::vec3 squareCentre)
 {
     centre = squareCentre;
     vheight = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -32,7 +24,7 @@ Square::Square(glm::vec3 squareCentre, const ObjectInstance *obj) : Primitive(ob
     vnormal = glm::cross(vheight, vwidth);
 }
 
-Square::Square(glm::vec3 squareCentre, glm::vec3 squareVheight, glm::vec3 squareVwidth, const ObjectInstance *obj) : Primitive(obj)
+Square::Square(glm::vec3 squareCentre, glm::vec3 squareVheight, glm::vec3 squareVwidth)
 {
     centre = squareCentre;
     vheight = squareVheight;

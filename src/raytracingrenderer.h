@@ -17,8 +17,11 @@ public:
     ImageRGB renderScene(const Scene scene);
 
 private:
+    std::vector<ObjectInstance> objects;
     std::vector<Sphere> spheres;
     std::vector<Square> squares;
     std::vector<Mesh> meshes;
-    std::vector<ObjectInstance> meshesOBI;
+    std::vector<int> spheresOBI;
+    std::vector<int> squaresOBI;
+    std::vector<int> meshesOBI;
 };

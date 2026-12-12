@@ -6,25 +6,19 @@ Sphere::Sphere()
     rayon = 1.0;
 }
 
-Sphere::Sphere(const ObjectInstance *obj) : Primitive(obj)
-{
-    centre = glm::vec3(0.0, 0.0, 0.0);
-    rayon = 1.0;
-}
-
-Sphere::Sphere(const Sphere& sphere, const ObjectInstance *obj) : Primitive(obj)
+Sphere::Sphere(const Sphere& sphere)
 {
     centre = sphere.centre;
     rayon = sphere.rayon;
 }
 
-Sphere::Sphere(glm::vec3 sphereCentre, const ObjectInstance *obj) : Primitive(obj)
+Sphere::Sphere(glm::vec3 sphereCentre)
 {
     centre = sphereCentre;
     rayon = 1.0;
 }
 
-Sphere::Sphere(glm::vec3 sphereCentre, float sphereRayon, const ObjectInstance *obj) : Primitive(obj)
+Sphere::Sphere(glm::vec3 sphereCentre, float sphereRayon)
 {
     centre = sphereCentre;
     rayon = sphereRayon;

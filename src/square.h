@@ -7,10 +7,9 @@ class Square : public Primitive
 {
 public:
     Square();
-    Square(const ObjectInstance *obj);
-    Square(const Square& square, const ObjectInstance *obj);
-    Square(glm::vec3 squareCentre, const ObjectInstance *obj);
-    Square(glm::vec3 squareCentre, glm::vec3 squareVheight, glm::vec3 squareVwidth, const ObjectInstance *obj);
+    Square(const Square& square);
+    Square(glm::vec3 squareCentre);
+    Square(glm::vec3 squareCentre, glm::vec3 squareVheight, glm::vec3 squareVwidth);
 
     bool isInSquare(glm::vec3 point);
     Intersection intersect(Ray ray);
