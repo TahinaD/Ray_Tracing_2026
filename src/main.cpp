@@ -57,7 +57,7 @@ int main(int argc, char ** argv)
     elephantMesh.load("data/elephant_n.off");
     Scene::MeshID elephantID = g_mainScene.addMesh(elephantMesh);*/
 
-    DirectionalPhongLight light(glm::vec3(0.5f,-1.0f,1.0f), glm::vec3(0.6f, 0.0f, 0.05f), glm::vec3(0.0f, 1.0f, 0.7f), glm::vec3(1.0f, 1.0f, 1.0f));
+    DirectionalPhongLight light(glm::vec3(0.5f,-1.3f,4.3f), glm::vec3(0.6f, 0.0f, 0.05f), glm::vec3(0.0f, 1.0f, 0.7f), glm::vec3(1.0f, 1.0f, 1.0f));
     //DirectionalPhongLight lightSide(glm::vec3(0.5f,0.5f,0.0f), glm::vec3(0.0f, 0.0f, 0.1f), glm::vec3(0.8f, 0.0f, 0.5f), glm::vec3(0.0f, 1.0f, 0.6f));
     Scene::LightID lightID = g_mainScene.addLight(light);
     //Scene::LightID lightSideID = g_mainScene.addLight(lightSide);
@@ -75,7 +75,7 @@ int main(int argc, char ** argv)
     mirrorInstance.setScaling(glm::vec3(5.0f, 5.0f, 1.0f));
     mirrorInstance.setRotation(glm::vec3(0.0f, M_PI/4.0f, 0.f));
     mirrorInstance.setTranslation(glm::vec3(-3.0f, 1.0f, -3.0f));
-    squareInstance.setPhongMaterial(glm::vec3(1.0f, 0.0f, 1.0f), glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(1.0f, 0.0f, 1.0f), 20.0f);
+    squareInstance.setPhongMaterial(glm::vec3(1.0f, 0.0f, 1.0f), glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(1.0f, 0.0f, 1.0f), 20.0f);
     sphereInstance.setPhongMaterial(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), 30.0f);
     mirrorInstance.setPhongMaterial(glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 1.0f, 1.0f), 1.0f);
     mirrorInstance.setReflexionIndex(1.0f);

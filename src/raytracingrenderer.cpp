@@ -6,6 +6,27 @@ RayTracingRenderer::RayTracingRenderer()
 
 }
 
+bool RayTracingRenderer::lightObstruction(Ray fromObject)
+{
+    Intersection intersectObj;
+    for(unsigned int isp = 0 ; isp < spheres.size(); ++isp) {
+        intersectObj = spheres[isp].intersect(fromObject);
+        if (intersectObj.intersectionExists()) return true;
+    }
+
+    for (unsigned int isq = 0 ; isq < squares.size(); ++isq) {
+        intersectObj = squares[isq].intersect(fromObject);
+        if (intersectObj.intersectionExists()) return true;
+    }
+
+    for(unsigned int im = 0 ; im < meshes.size(); ++im) {
+        intersectObj = meshes[im].intersect(fromObject);
+        if (intersectObj.intersectionExists()) return true;
+    }
+
+    return false;
+}
+
 glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
 {
     if (rebondsMax < 0)
@@ -40,12 +61,6 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
             
             dirReflect = glm::reflect(rayDir, intersectObj.normalIntersect());
             return reflectIndex * renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
-            //std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
-            /*if (color == glm::vec3(0.0f, 0.0f, 0.0f))
-                color = glm::vec3(0.0f, (float)(isq+1)/(float)squares.size(), 0.0f);
-            else
-                color += glm::vec3(0.0f, (float)(isq+1)*reflectIndex/(float)squares.size(), 0.0f);
-            return color;*/
         }
     }
 
@@ -57,31 +72,27 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax)
             
             dirReflect = glm::reflect(rayDir, intersectObj.normalIntersect());
             return reflectIndex * renderPixel(Ray(raycam.pointOnRay(intersectObj.distanceOriginToIntersection() - 0.005f), dirReflect), rebondsMax-1);
-            //std::cout << "Touché : " << color[0] << "," << color[1] << "," << color[2] << ", distance : " << intersectObj.distanceOriginToIntersection() << std::endl;
-            /*if (color == glm::vec3(0.0f, 0.0f, 0.0f))
-                color = glm::vec3(0.0f, (float)(isq+1)/(float)squares.size(), 0.0f);
-            else
-                color += glm::vec3(0.0f, (float)(isq+1)*reflectIndex/(float)squares.size(), 0.0f);
-            return color;*/
         }
     }
 
     return glm::vec3(0.0f, 0.0f, 0.0f);
 }
 
-glm::vec3 computePhong(const ObjectInstance &obj, glm::vec3 N, glm::vec3 V, DirectionalPhongLight sceneLight)
+
+
+glm::vec3 RayTracingRenderer::computePhong(const ObjectInstance &obj, glm::vec3 N, glm::vec3 V, glm::vec3 point, DirectionalPhongLight sceneLight)
 {
     PhongMaterial material = obj.phongMaterial();
-    glm::mat4 matModel = obj.modelMatrix();
-    //std::cout << glm::to_string(matModel) << std::endl;
-    glm::vec3 transformed_normal = glm::normalize(glm::vec3(glm::transpose(glm::inverse(matModel)) * glm::vec4(N, 0.0f)));
     glm::vec3 Ia = sceneLight.ambient * material.getAmbient();
+
+    if (lightObstruction(Ray(point, -sceneLight.orientation)))
+        return Ia;
     
     glm::vec3 L = glm::normalize(-sceneLight.orientation);
-    float dot_prod = std::max(glm::dot(L, transformed_normal), 0.0f);
+    float dot_prod = std::max(glm::dot(L, N), 0.0f);
     glm::vec3 Id = sceneLight.diffuse * material.getDiffuse() * dot_prod;
     
-    glm::vec3 R = glm::reflect(-L, transformed_normal);
+    glm::vec3 R = glm::reflect(-L, N);
     dot_prod = std::max(glm::dot(R, glm::normalize(V)), 0.0f);
     glm::vec3 Is = sceneLight.specular * material.getSpecular() * std::pow(dot_prod, material.getn());
     
@@ -132,10 +143,12 @@ glm::vec3 RayTracingRenderer::renderPixel(Ray raycam, int rebondsMax, std::vecto
             glm::vec3 dirReflect = glm::reflect(rayDir, normal);
             return reflectIndex * renderPixel(Ray(raycam.pointOnRay(distance - 0.005f), dirReflect), rebondsMax-1, sceneLights);
         }
-        return computePhong(objects[iCloseObj], normal, rayDir, sceneLights[0]);
+        return computePhong(objects[iCloseObj], normal, -rayDir, raycam.pointOnRay(distance - 0.005f), sceneLights[0]);
     }
     return glm::vec3(0.0f, 0.0f, 0.0f);
 }
+
+
 
 ImageRGB RayTracingRenderer::renderScene(const Scene scene)
 {
@@ -147,7 +160,7 @@ ImageRGB RayTracingRenderer::renderScene(const Scene scene)
     ImageRGB renderedscene = ImageRGB(width, height);
     TrackballCamera cam = scene.camera();
     glm::mat4 matView = cam.view();
-    glm::vec3 pixelcam, modelreturn, camOrigin = cam.position();
+    glm::vec3 pixelcam, modelreturn, camOrigin = cam.position(), camTarget = cam.getTarget();
 
     objects = scene.objectInstances();
     for (long unsigned int iobj = 0; iobj < objects.size(); iobj++) {
@@ -168,6 +181,10 @@ ImageRGB RayTracingRenderer::renderScene(const Scene scene)
             meshesOBI.push_back(iobj);
         }
     }
+
+    std::cout << "\nPosition camera : " << to_string(camOrigin) << std::endl;
+    std::cout << "Target camera : " << to_string(camTarget) << std::endl;
+    std::cout << "Vecteur vue : " << to_string(camTarget - camOrigin) << std::endl;
 
     std::cout << "\nChargement rendu...\n" << std::endl;
     for (unsigned int y = 0; y < height; y++)
