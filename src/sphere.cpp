@@ -58,3 +58,8 @@ glm::vec3 Sphere::getNormal(glm::vec3 contact)
 {
     return contact - centre;
 }
+
+bool Sphere::isInside(glm::vec3 contact)
+{
+    return glm::length(contact - centre) < rayon;
+}

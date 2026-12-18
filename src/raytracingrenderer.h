@@ -14,7 +14,7 @@ public:
     RayTracingRenderer();
     bool lightObstruction(Ray fromObject);
     
-    glm::vec3 renderPixel(Ray raycam, int rebondsMax);
+    glm::vec3 renderPixel(Ray raycam, int rebondsMax, float nOut, int fieldIndex);
     
     glm::vec3 computePhong(const ObjectInstance &obj, glm::vec3 N, glm::vec3 V, glm::vec3 point, DirectionalPhongLight sceneLight);
     glm::vec3 renderPixel(Ray raycam, int rebondsMax, std::vector<DirectionalPhongLight> sceneLights);
@@ -31,4 +31,6 @@ private:
     std::vector<int> spheresOBI;
     std::vector<int> squaresOBI;
     std::vector<int> meshesOBI;
+
+    unsigned int nObj;
 };

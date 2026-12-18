@@ -3,6 +3,7 @@
 #include "openglmesh.h"
 #include "phongmaterial.h"
 #include <memory>
+#include <iostream>
 
 class ObjectInstance
 {
@@ -29,6 +30,8 @@ public:
     void setRotation(const glm::vec3 &rotation);
     void setPhongMaterial(const glm::vec3 &KAmb, const glm::vec3 &KDif, const glm::vec3 &KSpec, const float &n);
     void setReflexionIndex(const float &reflection);
+    void setTransparence(const bool &isTransp);
+    void setRefractionIndex(const float &refraction);
 
     MeshID meshID() const;
     PrimitiveInfo primitiveInfo() const;
@@ -39,6 +42,10 @@ public:
     const glm::vec3 &rotation() const;
     const PhongMaterial &phongMaterial() const;
     const float &reflexionIndex() const;
+    const bool &isTransparent() const;
+    const float &refractionIndex() const;
+
+    float schlickApprox(float cosIncAngle);
 
 private:
 
@@ -52,4 +59,7 @@ private:
     glm::vec3 m_rotation;
     PhongMaterial m_phongMaterial;
     float m_reflexionIndex;
+    bool m_isTransparent;
+    float m_refractionIndex;
+    float m_reflectNormalIndex;
 };

@@ -15,6 +15,7 @@ public:
     Intersection intersect(Ray ray);
     void transform(glm::mat4 matTransform);
     glm::vec3 getNormal(glm::vec3 contact);
+    bool isBehindPlane(glm::vec3 contact);
 
 private:
     glm::vec3 vheight;

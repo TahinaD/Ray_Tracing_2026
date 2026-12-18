@@ -64,3 +64,8 @@ glm::vec3 Square::getNormal(glm::vec3 contact)
 {
     return vnormal;
 }
+
+bool Square::isBehindPlane(glm::vec3 contact)
+{
+    return glm::dot(vnormal, contact - centre)/(glm::length(vnormal) + glm::length(contact - centre)) < 0;
+}

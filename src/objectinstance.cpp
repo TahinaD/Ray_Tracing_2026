@@ -8,7 +8,9 @@ ObjectInstance::ObjectInstance(MeshID index, PrimitiveInfo primitiveInfo) :
     m_translation(0.0f),
     m_rotation(0.0f),
     m_phongMaterial(),
-    m_reflexionIndex(0.0f)
+    m_reflexionIndex(0.0f),
+    m_isTransparent(false),
+    m_refractionIndex(1.0f)
 {}
 
 ObjectInstance::~ObjectInstance()
@@ -46,6 +48,17 @@ void ObjectInstance::setPhongMaterial(const glm::vec3 &KAmb, const glm::vec3 &KD
 void ObjectInstance::setReflexionIndex(const float &reflection)
 {
     m_reflexionIndex = reflection;
+}
+
+void ObjectInstance::setTransparence(const bool &isTransp)
+{
+    m_isTransparent = isTransp;
+}
+
+void ObjectInstance::setRefractionIndex(const float &refraction)
+{
+    m_refractionIndex = refraction;
+    m_reflexionIndex = ((m_refractionIndex-1)/(m_refractionIndex+1))*((m_refractionIndex-1)/(m_refractionIndex+1));
 }
 
 ObjectInstance::MeshID ObjectInstance::meshID() const
@@ -86,6 +99,21 @@ const PhongMaterial &ObjectInstance::phongMaterial() const
 const float &ObjectInstance::reflexionIndex() const
 {
     return m_reflexionIndex;
+}
+
+const bool &ObjectInstance::isTransparent() const
+{
+    return m_isTransparent;
+}
+
+const float &ObjectInstance::refractionIndex() const
+{
+    return m_refractionIndex;
+}
+
+float ObjectInstance::schlickApprox(float cosIncAngle)
+{
+    return m_reflexionIndex + (1 - m_reflexionIndex)*glm::pow(1 - cosIncAngle, 5);
 }
 
 void ObjectInstance::updateTransform()

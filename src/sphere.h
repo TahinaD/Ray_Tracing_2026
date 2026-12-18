@@ -13,6 +13,7 @@ public:
     Intersection intersect(Ray ray);
     void transform(glm::mat4 matTransform);
     glm::vec3 getNormal(glm::vec3 contact);
+    bool isInside(glm::vec3 contact);
 
 private:
     float rayon;
