@@ -57,7 +57,7 @@ int main(int argc, char ** argv)
     elephantMesh.load("data/elephant_n.off");
     Scene::MeshID elephantID = g_mainScene.addMesh(elephantMesh);*/
 
-    DirectionalPhongLight light(glm::vec3(0.5f,-1.3f,4.3f), glm::vec3(0.6f, 0.0f, 0.05f), glm::vec3(0.0f, 1.0f, 0.7f), glm::vec3(1.0f, 1.0f, 1.0f));
+    DirectionalPhongLight light(glm::vec3(0.5f,-1.3f,-4.3f), glm::vec3(0.6f, 0.0f, 0.05f), glm::vec3(0.0f, 1.0f, 0.7f), glm::vec3(1.0f, 1.0f, 1.0f));
     //DirectionalPhongLight lightSide(glm::vec3(0.5f,0.5f,0.0f), glm::vec3(0.0f, 0.0f, 0.1f), glm::vec3(0.8f, 0.0f, 0.5f), glm::vec3(0.0f, 1.0f, 0.6f));
     Scene::LightID lightID = g_mainScene.addLight(light);
     //Scene::LightID lightSideID = g_mainScene.addLight(lightSide);
@@ -75,14 +75,15 @@ int main(int argc, char ** argv)
     squareInstance.setTranslation(glm::vec3(0.f, -1.0f, 0.0f));
 
     mirrorInstance.setScaling(glm::vec3(10.0f, 5.0f, 1.0f));
-    mirrorInstance.setTranslation(glm::vec3(0.0f, 1.0f, -3.0f));
+    mirrorInstance.setRotation(glm::vec3(0.0f, M_PI/4.0f, 0.f));
+    mirrorInstance.setTranslation(glm::vec3(-3.0f, 1.0f, -3.0f));
 
     //glassBallInstance.setScaling(glm::vec3(1.5f, 1.5f, 1.5f));
-    glassBallInstance.setTranslation(glm::vec3(1.5f, 0.0f, 1.5f));
+    glassBallInstance.setTranslation(glm::vec3(0.0f, 0.0f, 2.0f));
 
     squareInstance.setPhongMaterial(glm::vec3(1.0f, 0.0f, 1.0f), glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(1.0f, 0.0f, 1.0f), 20.0f);
     sphereInstance.setPhongMaterial(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), 30.0f);
-    //glassBallInstance.setPhongMaterial(glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), 50.0f);
+    glassBallInstance.setPhongMaterial(glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), 50.0f);
     mirrorInstance.setPhongMaterial(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 1.0f, 1.0f), 1.0f);
     
     glassBallInstance.setReflexionIndex(0.8f);
@@ -94,7 +95,7 @@ int main(int argc, char ** argv)
     Scene::ObjectInstanceID sphereInstanceID = g_mainScene.uploadObjectInstance(sphereInstance);
     Scene::ObjectInstanceID squareInstanceID = g_mainScene.uploadObjectInstance(squareInstance);
     Scene::ObjectInstanceID mirrorInstanceID = g_mainScene.uploadObjectInstance(mirrorInstance);
-    Scene::ObjectInstanceID sphere2InstanceID = g_mainScene.uploadObjectInstance(glassBallInstance);
+    Scene::ObjectInstanceID glassBallInstanceID = g_mainScene.uploadObjectInstance(glassBallInstance);
 
     /*elephantInstance.setScaling(glm::vec3(3.0f, 3.0f, 3.0f));
     Scene::ObjectInstanceID elephantInstanceID = g_mainScene.uploadObjectInstance(elephantInstance);*/
